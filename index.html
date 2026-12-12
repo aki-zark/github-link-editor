@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アプリ集（リンク集ページ）の編集ツール</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--sub:#59636e;--bd:#d0d7de;--card:#f6f8fa;--ac:#0969da;--warn:#fff8c5;--ok:#1a7f37;--danger:#cf222e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--sub:#9198a1;--bd:#30363d;--card:#161b22;--ac:#4493f8;--warn:#3d2e00;--ok:#3fb950;--danger:#ff7b72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.75;font-size:16px}
+main{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.4rem;line-height:1.4;margin:.2em 0 .6em}
+h2{font-size:1.15rem;margin:2em 0 .6em;padding-bottom:.3em;border-bottom:1px solid var(--bd)}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin:12px 0}
+.warn{background:var(--warn)}
+label.f{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
+input[type=text]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font-size:1rem}
+.row{display:flex;gap:8px;margin:8px 0;align-items:center;flex-wrap:wrap}
+.arow{display:flex;gap:6px;margin:8px 0;align-items:center}
+.arow input{flex:1;min-width:0}
+button{font-size:.95rem;padding:9px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);cursor:pointer}
+button.primary{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.x{padding:9px 12px;flex:none}
+ol{padding-left:1.4em}
+li{margin:.7em 0}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:1px 5px;word-break:break-all}
+textarea{display:block;width:100%;padding:12px;margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.5;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;white-space:pre;overflow:auto;resize:vertical}
+.small{font-size:.88rem;color:var(--sub)}
+.en{font-weight:700}
+a{color:var(--ac);word-break:break-all}
+.hl{background:var(--warn);padding:0 3px;border-radius:3px}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--danger);font-weight:600}
+#note{color:var(--danger);font-size:.85rem;min-height:1.2em}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>アプリ集（リンク集ページ）の<br>編集ツール</h1>
+<p class="small">「リンク集ページの作り方」のツールで作った <code>index.html</code> に、リンクを追加したり削除したりするためのツールです。スマホのブラウザだけで使えます。</p>
+
+<h2>① 今のリンク集を読み込む</h2>
+<div class="box">
+  <label class="f" for="user">GitHubのユーザー名</label>
+  <input type="text" id="user" value="aki-zark" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <div id="note"></div>
+  <div class="row">
+    <button type="button" class="primary" id="load">公開中のページを自動で読み込む</button>
+  </div>
+  <div id="status" class="small"></div>
+  <p class="small" style="margin:6px 0 0">読み込むページ：<span class="mono" data-v="root"></span></p>
+</div>
+
+<details>
+  <summary>自動で読み込めないとき（開いてコピペする）</summary>
+  <ol>
+    <li><a data-href="repo" target="_blank" rel="noopener"><span data-v="repoUrl"></span></a> を開く</li>
+    <li><span class="en">index.html</span> をタップする</li>
+    <li>右上のコピーのアイコン（<span class="en">Copy raw file</span>）をタップする<br><span class="small">見つからないときは、鉛筆のアイコン（<span class="en">Edit</span>）をタップして、コードの欄を長押し →「すべて選択」→「コピー」でもOKです。</span></li>
+    <li>このページに戻って、下の欄に貼り付ける</li>
+    <li><span class="en">貼り付けたコードを読み込む</span> を押す</li>
+  </ol>
+  <textarea id="paste" rows="6" wrap="off" spellcheck="false" placeholder="ここにindex.htmlのコードを貼り付け"></textarea>
+  <div class="row"><button type="button" id="loadPaste">貼り付けたコードを読み込む</button></div>
+</details>
+
+<div class="box warn small">
+  読み込めるのは、このツール（リンク集ページの作り方）で作った <code>index.html</code> です。見た目（色・文字サイズなど）を自分で変えていた場合、更新後は元のデザインに戻ります。
+</div>
+
+<h2>② リンクを編集する</h2>
+<div class="box">
+  <label class="f" for="ptitle">ページの見出し</label>
+  <input type="text" id="ptitle" autocomplete="off">
+  <label class="f">アプリ（リポジトリ名 と 表示したい名前）</label>
+  <div id="apps"></div>
+  <button type="button" id="add">＋ アプリを追加</button>
+  <p class="small" style="margin:8px 0 0">✕ を押すと、その行をリンク集から外します（GitHub上のリポジトリそのものは消えません）。</p>
+</div>
+
+<h2>③ 新しい index.html</h2>
+<p class="small">上の編集内容が反映されています。</p>
+<div class="row"><button type="button" class="primary" id="copy">コードをコピー</button><span id="copied" class="ok"></span></div>
+<textarea id="code" readonly wrap="off" rows="14" spellcheck="false" aria-label="コード"></textarea>
+
+<h2>④ GitHubに反映する</h2>
+<ol>
+  <li><a data-href="repo" target="_blank" rel="noopener"><span data-v="repoUrl"></span></a> を開く</li>
+  <li><span class="en">index.html</span> をタップする</li>
+  <li>鉛筆のアイコン（<span class="en">Edit</span>）をタップする</li>
+  <li>コードの欄を長押しして「すべて選択」→ 削除し、③でコピーしたコードを貼り付ける</li>
+  <li><span class="en">Commit changes...</span> → <span class="en">Commit changes</span> を押す</li>
+  <li>1〜2分待って、<a data-href="root" target="_blank" rel="noopener"><span data-v="root"></span></a> を開く。古いままなら、再読み込みする</li>
+</ol>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var apps = [];
+  var titleTouched = false;
+
+  function safe(s){return String(s).trim().replace(/[^A-Za-z0-9._-]/g,"")}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function clean(s){return String(s).trim().replace(/^\/+|\/+$/g,"")}
+  function user(){return safe($("user").value) || "ユーザー名"}
+  function hrefOf(repo){var r=String(repo).trim(); return /^https?:\/\//i.test(r) ? r : "/"+clean(r)+"/"}
+
+  function renderApps(){
+    var box=$("apps"); box.innerHTML="";
+    apps.forEach(function(a,i){
+      var r=document.createElement("div"); r.className="arow";
+      var i1=document.createElement("input"); i1.type="text"; i1.value=a.repo; i1.placeholder="リポジトリ名"; i1.setAttribute("aria-label","リポジトリ名"); i1.autocapitalize="off"; i1.spellcheck=false;
+      var i2=document.createElement("input"); i2.type="text"; i2.value=a.name; i2.placeholder="表示名"; i2.setAttribute("aria-label","表示名");
+      var b=document.createElement("button"); b.type="button"; b.className="x"; b.textContent="✕"; b.setAttribute("aria-label","この行を削除");
+      i1.addEventListener("input",function(){var same=(a.name===a.repo); a.repo=i1.value; if(same){a.name=i1.value; i2.value=i1.value;} update();});
+      i2.addEventListener("input",function(){a.name=i2.value; update();});
+      b.addEventListener("click",function(){apps.splice(i,1); renderApps(); update();});
+      r.appendChild(i1); r.appendChild(i2); r.appendChild(b); box.appendChild(r);
+    });
+  }
+
+  function buildCode(){
+    var title=$("ptitle").value || (user()+" のアプリ集");
+    var items=apps.filter(function(a){return clean(a.repo)}).map(function(a){
+      var name=a.name.trim()||clean(a.repo);
+      return '    <li><a href="'+esc(hrefOf(a.repo))+'">'+esc(name)+'</a></li>';
+    });
+    var lines=[
+'<!DOCTYPE html>','<html lang="ja">','<head>',
+'  <meta charset="UTF-8">',
+'  <meta name="viewport" content="width=device-width, initial-scale=1">',
+'  <title>'+esc(title)+'</title>',
+'  <style>',
+'    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }',
+'    h1 { font-size: 1.5rem; }',
+'    ul { list-style: none; padding: 0; }',
+'    li { margin: 12px 0; }',
+'    a { display: block; padding: 14px 16px; border: 1px solid #ccc; border-radius: 8px;',
+'        text-decoration: none; color: #1a56db; }',
+'    a:hover { background: #f0f5ff; }',
+'  </style>',
+'</head>','<body>',
+'  <h1>'+esc(title)+'</h1>',
+'  <ul>'
+    ].concat(items,[
+'    <!-- アプリが増えたらここに1行ずつ追加 -->',
+'    <!-- <li><a href="/アプリのリポジトリ名/">表示したい名前</a></li> -->',
+'  </ul>','</body>','</html>']);
+    return lines.join("\n");
+  }
+
+  function update(){
+    var u=user(), ghio=u+".github.io";
+    $("note").textContent=($("user").value.trim()!==safe($("user").value))?"使えない文字（日本語・スペースなど）は取り除いて表示しています。":"";
+    if(!titleTouched) $("ptitle").value=u+" のアプリ集";
+    var v={root:"https://"+ghio+"/", repoUrl:"https://github.com/"+u+"/"+ghio};
+    document.querySelectorAll("[data-v]").forEach(function(el){el.textContent=v[el.getAttribute("data-v")]});
+    var map={root:v.root, repo:v.repoUrl};
+    document.querySelectorAll("[data-href]").forEach(function(el){el.href=map[el.getAttribute("data-href")]});
+    $("code").value=buildCode();
+  }
+
+  function setStatus(msg,cls){var s=$("status"); s.textContent=msg; s.className=cls||"small";}
+
+  function loadSource(text){
+    var doc=new DOMParser().parseFromString(text,"text/html");
+    var links=doc.querySelectorAll("ul li a");
+    if(!links.length){ throw new Error("noli"); }
+    var list=[];
+    links.forEach(function(a){
+      var href=(a.getAttribute("href")||"").trim();
+      var repo=/^https?:\/\//i.test(href)?href:clean(href);
+      list.push({repo:repo, name:(a.textContent||"").trim()});
+    });
+    var h1=doc.querySelector("h1");
+    var t=(h1&&h1.textContent.trim())||(doc.title||"").trim();
+    if(t){ $("ptitle").value=t; titleTouched=true; }
+    apps=list; renderApps(); update();
+    return list.length;
+  }
+
+  $("load").addEventListener("click",function(){
+    var url="https://"+user()+".github.io/?t="+Date.now();
+    setStatus("読み込み中...");
+    fetch(url,{cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error("http "+r.status);
+      return r.text();
+    }).then(function(t){
+      var n=loadSource(t);
+      setStatus(n+"件のリンクを読み込みました ✓","ok");
+    }).catch(function(e){
+      if(e&&e.message==="noli") setStatus("リンクが見つかりませんでした。このツールで作ったindex.htmlではない可能性があります。","err");
+      else setStatus("自動で読み込めませんでした（ユーザー名の間違い、まだ公開されていない、通信の制限など）。下の「自動で読み込めないとき」の手順で貼り付けてください。","err");
+    });
+  });
+
+  $("loadPaste").addEventListener("click",function(){
+    var t=$("paste").value;
+    if(!t.trim()){ setStatus("貼り付け欄が空です。","err"); return; }
+    try{ var n=loadSource(t); setStatus(n+"件のリンクを読み込みました ✓","ok"); }
+    catch(e){ setStatus("リンクが見つかりませんでした。このツールで作ったindex.htmlではない可能性があります。","err"); }
+  });
+
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function(res,rej){
+      var ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{document.execCommand("copy")?res():rej();}catch(e){rej(e);}
+      document.body.removeChild(ta);
+    });
+  }
+  $("copy").addEventListener("click",function(){
+    copyText($("code").value).then(function(){$("copied").textContent="コピーしました ✓";},function(){$("copied").textContent="コピーできません。コードを長押しで選択してください";});
+    setTimeout(function(){$("copied").textContent="";},3000);
+  });
+  $("add").addEventListener("click",function(){apps.push({repo:"",name:""}); renderApps(); update();});
+  $("user").addEventListener("input",update);
+  $("ptitle").addEventListener("input",function(){titleTouched=true; update();});
+
+  renderApps(); update();
+})();
+</script>
+</body>
+</html>
